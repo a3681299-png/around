@@ -1,3 +1,8 @@
 * text=auto eol=lf
 art/**/*.blend filter=lfs diff=lfs merge=lfs -text
 art/**/*.glb filter=lfs diff=lfs merge=lfs -text
+
+# GitHub 言語統計・PR 差分ノイズ対策
+src/vendor/** linguist-vendored
+package-lock.json linguist-generated=true
+tests/fixtures/**/*.json linguist-generated=true

@@ -44,3 +44,11 @@ Desktop.ini
 
 # Private test avatar: redistribution permission has not been confirmed.
 PochibyKT_Pochi*
+
+# 検証生データ・アーカイブ（AGENTS.md の「検証の後始末」により追跡禁止）
+*.cpuprofile
+docs/benchmarks/**/*.gz
+docs/benchmarks/**/*.zip
+docs/benchmarks/**/*.aroundbackup
+docs/benchmarks/**/trace/
+docs/benchmarks/**/profile/
