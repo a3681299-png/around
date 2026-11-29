@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { readdir, readFile, stat } from 'node:fs/promises';
-import { join, relative, resolve } from 'node:path';
+import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transform } from 'esbuild';
 import { skillProblems } from './install-skills.mjs';
@@ -20,7 +20,7 @@ const DESIGN_SYSTEM_ALLOWED_RE = /^docs\/around-studio-design-system\/.+\.(?:htm
 export function docsArtifactProblems(entries) {
   const problems = [];
   for (const entry of entries) {
-    const label = entry.path.replaceAll('\\', '/');
+    const label = entry.path.replaceAll('\\', '/').replace(/^\.\//, '');
     if (!label.startsWith('docs/')) continue;
     // デザインシステムの見本ページ（HTML/CSS）のみ例外として許可する
     if (DESIGN_SYSTEM_ALLOWED_RE.test(label)) continue;
@@ -101,6 +101,17 @@ async function main() {
   );
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+async function isDirectEntry() {
+  if (!process.argv[1]) return false;
+  try {
+    // Windows のドライブ文字大小や WSL2/POSIX のシンボリックリンク差で直接実行判定が外れないように実体パスで比較する
+    const [entry, self] = await Promise.all([realpath(process.argv[1]), realpath(fileURLToPath(import.meta.url))]);
+    return process.platform === 'win32' ? entry.toLowerCase() === self.toLowerCase() : entry === self;
+  } catch {
+    return false;
+  }
+}
+
+if (await isDirectEntry()) {
   await main();
 }
